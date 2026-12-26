@@ -13,7 +13,7 @@ a full command-line interface (CLI), and even includes a "Red Screen of Death."
 * **Status:** Active development
 * **multitasking:** 4 tasks for second
 ## download
-You can download the latest bootable ISO image from the [Releases](copycatOS/releases) 
+You can download the latest bootable ISO image from the [Releases](copycatOS/releases/tag/copycat-desktop-os) 
 
 ## How to Run (QEMU / VirtualBox)
 To test the system in QEMU, run:
