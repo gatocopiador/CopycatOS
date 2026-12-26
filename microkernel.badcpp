@@ -1,0 +1,358 @@
+; badcpp - gerado pelo badc_compiler (arch=x86, freestanding)
+; 1 pkx = 5 pixels (conversao em tempo de compilacao, round half-up)
+
+BITS 32
+
+section .data
+    accumulator: dd 0
+    framebuffer: dd 0
+    pos_x: dd 0
+    pos_y: dd 0
+    tick: dd 0    ; ??var tick
+    task_slot: dd 0    ; ??var task_slot
+    tasks_per_sec: dd 4    ; ??var tasks_per_sec
+    workspace: dd 0    ; ??var workspace
+    max_workspace: dd 4    ; ??var max_workspace
+    current_app: dd 0    ; ??var current_app
+    running: dd 1    ; ??var running
+    APP_HOME: dd 0    ; ??var APP_HOME
+    APP_PERSONAL: dd 1    ; ??var APP_PERSONAL
+    APP_FILES: dd 2    ; ??var APP_FILES
+    APP_TERMINAL: dd 3    ; ??var APP_TERMINAL
+    APP_WORD: dd 4    ; ??var APP_WORD
+    APP_SHEET: dd 5    ; ??var APP_SHEET
+    APP_SLIDE: dd 6    ; ??var APP_SLIDE
+
+section .rodata
+    __imc_1: db "home.imc", 0
+    __imc_2: db "personal.imc", 0
+    __imc_3: db "files.imc", 0
+    __imc_4: db "terminal.imc", 0
+    __imc_5: db "word.imc", 0
+    __imc_6: db "sheet.imc", 0
+    __imc_7: db "powerslide.imc", 0
+
+section .text
+global _start
+extern _sys_draw_imc
+extern _sys_draw_rect
+extern _sys_clear_rect
+
+; --- codigo gerado pelo badc_compiler ---
+_start:
+boot:
+    ; ??set tick = 0
+    mov eax, 0
+    mov [tick], eax
+    ; ??set task_slot = 0
+    mov eax, 0
+    mov [task_slot], eax
+    ; ??set workspace = 0
+    mov eax, 0
+    mov [workspace], eax
+    ; ??set current_app = 0
+    mov eax, 0
+    mov [current_app], eax
+    ; ??call app_home
+    call app_home
+    ; ??jmp scheduler
+    jmp scheduler
+scheduler:
+    ; ??cmp task_slot, 0
+    mov eax, [task_slot]
+    mov ebx, 0
+    cmp eax, ebx
+    ; ??je do_task0
+    je do_task0
+    ; ??cmp task_slot, 1
+    mov eax, [task_slot]
+    mov ebx, 1
+    cmp eax, ebx
+    ; ??je do_task1
+    je do_task1
+    ; ??cmp task_slot, 2
+    mov eax, [task_slot]
+    mov ebx, 2
+    cmp eax, ebx
+    ; ??je do_task2
+    je do_task2
+    ; ??cmp task_slot, 3
+    mov eax, [task_slot]
+    mov ebx, 3
+    cmp eax, ebx
+    ; ??je do_task3
+    je do_task3
+    ; ??jmp sched_next
+    jmp sched_next
+do_task0:
+    ; ??call sys_heartbeat
+    call sys_heartbeat
+    ; ??jmp sched_next
+    jmp sched_next
+do_task1:
+    ; ??call workspace_manager
+    call workspace_manager
+    ; ??jmp sched_next
+    jmp sched_next
+do_task2:
+    ; ??call app_dispatch
+    call app_dispatch
+    ; ??jmp sched_next
+    jmp sched_next
+do_task3:
+    ; ??call ui_draw_status
+    call ui_draw_status
+    ; ??jmp sched_next
+    jmp sched_next
+sched_next:
+    ; ??add task_slot, 1
+    mov eax, [task_slot]
+    mov ebx, 1
+    add eax, ebx
+    mov [task_slot], eax
+    ; ??cmp task_slot, 4
+    mov eax, [task_slot]
+    mov ebx, 4
+    cmp eax, ebx
+    ; ??jne sched_no_reset
+    jne sched_no_reset
+    ; ??set task_slot = 0
+    mov eax, 0
+    mov [task_slot], eax
+    ; ??add tick, 1
+    mov eax, [tick]
+    mov ebx, 1
+    add eax, ebx
+    mov [tick], eax
+sched_no_reset:
+    ; ??jmp scheduler
+    jmp scheduler
+sys_heartbeat:
+    ; ??draw bar 5, 5  (px)
+    mov ecx, 5
+    mov edx, 5
+    mov edi, [framebuffer]
+    call _sys_draw_rect
+    ; ??ret
+    ret
+workspace_manager:
+    ; ??cmp workspace, 4
+    mov eax, [workspace]
+    mov ebx, 4
+    cmp eax, ebx
+    ; ??jne ws_ok
+    jne ws_ok
+    ; ??set workspace = 0
+    mov eax, 0
+    mov [workspace], eax
+ws_ok:
+    ; ??ret
+    ret
+switch_workspace:
+    ; ??add workspace, 1
+    mov eax, [workspace]
+    mov ebx, 1
+    add eax, ebx
+    mov [workspace], eax
+    ; ??cmp workspace, 4
+    mov eax, [workspace]
+    mov ebx, 4
+    cmp eax, ebx
+    ; ??jne sw_done
+    jne sw_done
+    ; ??set workspace = 0
+    mov eax, 0
+    mov [workspace], eax
+sw_done:
+    ; ??call ui_draw_workspace
+    call ui_draw_workspace
+    ; ??ret
+    ret
+app_dispatch:
+    ; ??cmp current_app, 0
+    mov eax, [current_app]
+    mov ebx, 0
+    cmp eax, ebx
+    ; ??je app_home
+    je app_home
+    ; ??cmp current_app, 1
+    mov eax, [current_app]
+    mov ebx, 1
+    cmp eax, ebx
+    ; ??je app_personal
+    je app_personal
+    ; ??cmp current_app, 2
+    mov eax, [current_app]
+    mov ebx, 2
+    cmp eax, ebx
+    ; ??je app_files
+    je app_files
+    ; ??cmp current_app, 3
+    mov eax, [current_app]
+    mov ebx, 3
+    cmp eax, ebx
+    ; ??je app_terminal
+    je app_terminal
+    ; ??cmp current_app, 4
+    mov eax, [current_app]
+    mov ebx, 4
+    cmp eax, ebx
+    ; ??je app_word
+    je app_word
+    ; ??cmp current_app, 5
+    mov eax, [current_app]
+    mov ebx, 5
+    cmp eax, ebx
+    ; ??je app_sheet
+    je app_sheet
+    ; ??cmp current_app, 6
+    mov eax, [current_app]
+    mov ebx, 6
+    cmp eax, ebx
+    ; ??je app_powerslide
+    je app_powerslide
+    ; ??ret
+    ret
+ui_draw_status:
+    ; ??draw bar 320, 10  (px)
+    mov ecx, 320
+    mov edx, 10
+    mov edi, [framebuffer]
+    call _sys_draw_rect
+    ; ??call ui_draw_workspace
+    call ui_draw_workspace
+    ; ??ret
+    ret
+ui_draw_workspace:
+    ; ??draw bar 20, 5  (px)
+    mov ecx, 20
+    mov edx, 5
+    mov edi, [framebuffer]
+    call _sys_draw_rect
+    ; ??ret
+    ret
+app_home:
+    ; ??set current_app = 0
+    mov eax, 0
+    mov [current_app], eax
+    ; ??draw bar 320, 200  (px)
+    mov ecx, 320
+    mov edx, 200
+    mov edi, [framebuffer]
+    call _sys_draw_rect
+    ; ??imc("home.imc", 10, 20)
+    mov esi, __imc_1
+    mov edi, [framebuffer]
+    mov eax, 10
+    mov ebx, 20
+    call _sys_draw_imc
+    ; ??ret
+    ret
+app_personal:
+    ; ??set current_app = 1
+    mov eax, 1
+    mov [current_app], eax
+    ; ??draw bar 320, 200  (px)
+    mov ecx, 320
+    mov edx, 200
+    mov edi, [framebuffer]
+    call _sys_draw_rect
+    ; ??imc("personal.imc", 10, 20)
+    mov esi, __imc_2
+    mov edi, [framebuffer]
+    mov eax, 10
+    mov ebx, 20
+    call _sys_draw_imc
+    ; ??ret
+    ret
+app_files:
+    ; ??set current_app = 2
+    mov eax, 2
+    mov [current_app], eax
+    ; ??draw bar 320, 200  (px)
+    mov ecx, 320
+    mov edx, 200
+    mov edi, [framebuffer]
+    call _sys_draw_rect
+    ; ??imc("files.imc", 10, 20)
+    mov esi, __imc_3
+    mov edi, [framebuffer]
+    mov eax, 10
+    mov ebx, 20
+    call _sys_draw_imc
+    ; ??ret
+    ret
+app_terminal:
+    ; ??set current_app = 3
+    mov eax, 3
+    mov [current_app], eax
+    ; ??draw bar 320, 200  (px)
+    mov ecx, 320
+    mov edx, 200
+    mov edi, [framebuffer]
+    call _sys_draw_rect
+    ; ??imc("terminal.imc", 10, 20)
+    mov esi, __imc_4
+    mov edi, [framebuffer]
+    mov eax, 10
+    mov ebx, 20
+    call _sys_draw_imc
+    ; ??ret
+    ret
+app_word:
+    ; ??set current_app = 4
+    mov eax, 4
+    mov [current_app], eax
+    ; ??draw bar 320, 200  (px)
+    mov ecx, 320
+    mov edx, 200
+    mov edi, [framebuffer]
+    call _sys_draw_rect
+    ; ??imc("word.imc", 10, 20)
+    mov esi, __imc_5
+    mov edi, [framebuffer]
+    mov eax, 10
+    mov ebx, 20
+    call _sys_draw_imc
+    ; ??ret
+    ret
+app_sheet:
+    ; ??set current_app = 5
+    mov eax, 5
+    mov [current_app], eax
+    ; ??draw bar 320, 200  (px)
+    mov ecx, 320
+    mov edx, 200
+    mov edi, [framebuffer]
+    call _sys_draw_rect
+    ; ??imc("sheet.imc", 10, 20)
+    mov esi, __imc_6
+    mov edi, [framebuffer]
+    mov eax, 10
+    mov ebx, 20
+    call _sys_draw_imc
+    ; ??ret
+    ret
+app_powerslide:
+    ; ??set current_app = 6
+    mov eax, 6
+    mov [current_app], eax
+    ; ??draw bar 320, 200  (px)
+    mov ecx, 320
+    mov edx, 200
+    mov edi, [framebuffer]
+    call _sys_draw_rect
+    ; ??imc("powerslide.imc", 10, 20)
+    mov esi, __imc_7
+    mov edi, [framebuffer]
+    mov eax, 10
+    mov ebx, 20
+    call _sys_draw_imc
+    ; ??ret
+    ret
+
+; loop final (freestanding)
+.halt:
+    cli
+    hlt
+    jmp .halt

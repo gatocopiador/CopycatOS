@@ -1,0 +1,178 @@
+// badOS microkernel (freestanding) - .badc
+// - Multitarefa cooperativa: 4 tarefas por ciclo (4 tarefas/segundo)
+// - 4 areas de trabalho (workspaces 0-3)
+// - Apps basicos do sistema (sem drivers)
+
+// --- estado do kernel ---
+??var tick = 0;
+??var task_slot = 0;
+??var tasks_per_sec = 4;
+??var workspace = 0;
+??var max_workspace = 4;
+??var current_app = 0;
+??var running = 1;
+
+// IDs de apps: 0=home 1=pasta_pessoal 2=arquivos 3=terminal 4=word 5=sheet 6=powerslide
+??var APP_HOME = 0;
+??var APP_PERSONAL = 1;
+??var APP_FILES = 2;
+??var APP_TERMINAL = 3;
+??var APP_WORD = 4;
+??var APP_SHEET = 5;
+??var APP_SLIDE = 6;
+
+// --- ponto de entrada ---
+boot:
+    ??set tick = 0;
+    ??set task_slot = 0;
+    ??set workspace = 0;
+    ??set current_app = 0;
+    ??call app_home;
+    ??jmp scheduler;
+
+// --- escalonador round-robin: 4 tarefas por ciclo (4 tasks/s) ---
+scheduler:
+    ??cmp task_slot, 0;
+    ??je do_task0;
+    ??cmp task_slot, 1;
+    ??je do_task1;
+    ??cmp task_slot, 2;
+    ??je do_task2;
+    ??cmp task_slot, 3;
+    ??je do_task3;
+    ??jmp sched_next;
+
+do_task0:
+    // Tarefa 1: sistema/heartbeat
+    ??call sys_heartbeat;
+    ??jmp sched_next;
+
+do_task1:
+    // Tarefa 2: gerenciador de areas de trabalho
+    ??call workspace_manager;
+    ??jmp sched_next;
+
+do_task2:
+    // Tarefa 3: despachar app atual
+    ??call app_dispatch;
+    ??jmp sched_next;
+
+do_task3:
+    // Tarefa 4: compositor/ui (barra de status)
+    ??call ui_draw_status;
+    ??jmp sched_next;
+
+sched_next:
+    ??add task_slot, 1;
+    ??cmp task_slot, 4;
+    ??jne sched_no_reset;
+    ??set task_slot = 0;
+    ??add tick, 1;
+sched_no_reset:
+    ??jmp scheduler;
+
+// --- tarefa 1: heartbeat do sistema ---
+sys_heartbeat:
+    // marcador de vida do sistema (1px de pulso)
+    ??draw bar 1pkx, 1pkx;
+    ??ret;
+
+// --- tarefa 2: gerenciador de 4 areas de trabalho ---
+workspace_manager:
+    // garante workspace dentro de 0..3
+    ??cmp workspace, 4;
+    ??jne ws_ok;
+    ??set workspace = 0;
+ws_ok:
+    ??ret;
+
+// troca para proxima area de trabalho (0-3)
+switch_workspace:
+    ??add workspace, 1;
+    ??cmp workspace, 4;
+    ??jne sw_done;
+    ??set workspace = 0;
+sw_done:
+    ??call ui_draw_workspace;
+    ??ret;
+
+// --- tarefa 3: despacho do app atual ---
+app_dispatch:
+    ??cmp current_app, 0;
+    ??je app_home;
+    ??cmp current_app, 1;
+    ??je app_personal;
+    ??cmp current_app, 2;
+    ??je app_files;
+    ??cmp current_app, 3;
+    ??je app_terminal;
+    ??cmp current_app, 4;
+    ??je app_word;
+    ??cmp current_app, 5;
+    ??je app_sheet;
+    ??cmp current_app, 6;
+    ??je app_powerslide;
+    ??ret;
+
+// --- tarefa 4: UI / barra de status ---
+ui_draw_status:
+    // barra de status superior: 64pkx (320px) x 2pkx (10px)
+    ??draw bar 64pkx, 2pkx;
+    ??call ui_draw_workspace;
+    ??ret;
+
+ui_draw_workspace:
+    // indicador de workspace: 4 blocos (1 por area)
+    ??draw bar 4pkx, 1pkx;
+    ??ret;
+
+// --- apps basicos do sistema ---
+
+// Tela de inicio
+app_home:
+    ??set current_app = 0;
+    ??draw bar 64pkx, 40pkx;
+    ??imc("home.imc", 2pkx, 4pkx);
+    ??ret;
+
+// Pasta pessoal
+app_personal:
+    ??set current_app = 1;
+    ??draw bar 64pkx, 40pkx;
+    ??imc("personal.imc", 2pkx, 4pkx);
+    ??ret;
+
+// Gerenciador de arquivos
+app_files:
+    ??set current_app = 2;
+    ??draw bar 64pkx, 40pkx;
+    ??imc("files.imc", 2pkx, 4pkx);
+    ??ret;
+
+// Terminal
+app_terminal:
+    ??set current_app = 3;
+    ??draw bar 64pkx, 40pkx;
+    ??imc("terminal.imc", 2pkx, 4pkx);
+    ??ret;
+
+// CopyOffice Word
+app_word:
+    ??set current_app = 4;
+    ??draw bar 64pkx, 40pkx;
+    ??imc("word.imc", 2pkx, 4pkx);
+    ??ret;
+
+// CopyOffice Sheet
+app_sheet:
+    ??set current_app = 5;
+    ??draw bar 64pkx, 40pkx;
+    ??imc("sheet.imc", 2pkx, 4pkx);
+    ??ret;
+
+// CopyOffice PowerSlide
+app_powerslide:
+    ??set current_app = 6;
+    ??draw bar 64pkx, 40pkx;
+    ??imc("powerslide.imc", 2pkx, 4pkx);
+    ??ret;
