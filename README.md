@@ -13,8 +13,7 @@ a full command-line interface (CLI), and even includes a "Red Screen of Death."
 * **Status:** Active development
 * **multitasking:** 4 tasks for second
 ## download
-You can download the latest bootable ISO image from the [Releases](/github.com/gatocopiador/CopycatOS/releases) 
-
+You can download the latest bootable ISO image from the [Releases](https://github.com/gatocopiador/CopycatOS/releases)
 ## How to Run (QEMU / VirtualBox)
 To test the system in QEMU, run:
 ```bash
